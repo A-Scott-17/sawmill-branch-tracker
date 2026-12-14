@@ -1,12 +1,9 @@
-# --- Phase 1 (data ingestion) ---
+
 requests>=2.32
 pandas>=2.2
 numpy>=2.0
 pytest>=8.0
 
-# --- Phase 2 (dashboard) ---
 streamlit>=1.50
 plotly>=5.24
-
-# --- Later phases (uncomment when you reach them) ---
-# scikit-learn>=1.5      # Phase 4
+scikit-learn
