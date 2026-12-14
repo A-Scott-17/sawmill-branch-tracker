@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sawmill Branch Trail &amp; Creek Watch — Summerville, SC</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="eyebrow">USGS 0217208135 • ASHLEY DRIVE • SUMMERVILLE, SC</span>
+        <h1>Sawmill Branch Trail &amp; Creek Watch</h1>
+      </div>
+      <div class="sync-pill">
+        <span class="pulse-dot"></span>
+        <span id="last-updated">Loading live gauge...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO VERDICT BANNER -->
+    <section id="hero-banner" class="hero-card">
+      <div class="hero-main">
+        <div class="verdict-chip" id="trail-badge">CHECKING TRAIL...</div>
+        <h2 id="trail-headline">Evaluating canal clearance at Ashley Drive</h2>
+        <p id="trail-detail">Fetching latest 15-minute USGS gage height and rainfall telemetry.</p>
+        <div id="mud-alert" class="mud-banner hidden">
+          <strong>Surface Advisory:</strong> Water receded within the last 18 hours, expect damp wet conditions.
+        </div>
+      </div>
+      <div class="hero-metrics">
+        <div class="big-stat">
+          <span class="stat-label">CURRENT WATER LEVEL</span>
+          <span class="stat-value" id="current-stage">--.-- ft</span>
+          <span class="stat-sub" id="baseflow-delta">-- vs normal baseflow</span>
+        </div>
+        <div class="big-stat">
+          <span class="stat-label">CLEARANCE TO OVERTOP</span>
+          <span class="stat-value" id="trail-clearance">--.-- ft</span>
+          <span class="stat-sub" id="rate-label">Trend: --</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLLING RECORD BADGES -->
+    <section class="section-block">
+      <div class="section-head">
+        <h3>Stream &amp; Rainfall Badges</h3>
+        <span class="muted" id="percentile-note">Comparing against historical archive</span>
+      </div>
+      <div class="badge-grid" id="rolling-badges"></div>
+    </section>
+
+    <!-- VISUAL CANAL SCENE and WHAT-IF SIMULATOR & 24H OUTLOOK -->
+    <section class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <h3>Ashley Drive Canal Cross-Section</h3>
+          <span class="tag">Interactive Sim</span>
+        </div>
+        <p class="muted small">Live gauge height at Ashley Drive relative to low-section and upper-bank trail thresholds.</p>
+        <div class="svg-wrap">
+          <svg id="canal-svg" viewBox="0 0 640 270" role="img" aria-label="Sawmill Branch canal water level diagram">
+            <defs>
+              <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#29b6f6" stop-opacity="0.85" />
+                <stop offset="100%" stop-color="#0277bd" stop-opacity="0.95" />
+              </linearGradient>
+              <linearGradient id="simGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff9800" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#ef6c00" stop-opacity="0.45" />
+              </linearGradient>
+            </defs>
+
+            <!-- Sky & background -->
+            <rect x="0" y="0" width="640" height="270" fill="#f4f8fb" rx="10" />
+
+            <!-- Simulated / Forecast preview water -->
+            <rect id="sim-water-rect" x="90" y="180" width="460" height="60" fill="url(#simGrad)" />
+            <line id="sim-water-line" x1="90" y1="180" x2="550" y2="180" stroke="#ef6c00" stroke-width="2" stroke-dasharray="6 4" />
+
+            <!-- Live water body -->
+            <rect id="live-water-rect" x="90" y="195" width="460" height="45" fill="url(#waterGrad)" />
+            <line id="live-water-line" x1="90" y1="195" x2="550" y2="195" stroke="#01579b" stroke-width="2.5" />
+
+            <!-- Trapezoidal Earth Banks -->
+            <polygon points="0,70 130,70 230,235 410,235 510,70 640,70 640,270 0,270" fill="#6d4c41" />
+            <!-- Grass cap -->
+            <polygon points="0,64 132,64 136,72 0,72" fill="#43a047" />
+            <polygon points="508,64 640,64 640,72 504,72" fill="#43a047" />
+
+            <!-- Paved Trail Deck on Left Bank -->
+            <rect x="22" y="58" width="84" height="8" rx="3" fill="#37474f" />
+            <text x="64" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#263238">UPPER TRAIL</text>
+
+            <!-- Threshold Reference Lines -->
+            <line id="line-overtop" x1="125" y1="88" x2="515" y2="88" stroke="#c62828" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text id="lbl-overtop" x="510" y="83" text-anchor="end" font-size="10.5" font-weight="700" fill="#c62828">Low Trail Overtop (11.3 ft)</text>
+
+            <line id="line-lowspot" x1="145" y1="112" x2="495" y2="112" stroke="#ef6c00" stroke-width="1.2" stroke-dasharray="3 3" />
+            <text id="lbl-lowspot" x="490" y="107" text-anchor="end" font-size="10" font-weight="600" fill="#e65100">Low-Spot Puddles (10.5 ft)</text>
+
+            <!-- Center Callout -->
+            <rect x="255" y="152" width="130" height="28" rx="14" fill="#ffffff" stroke="#0277bd" stroke-width="1.5" />
+            <text id="svg-stage-text" x="320" y="170" text-anchor="middle" font-size="13" font-weight="800" fill="#01579b">3.05 ft</text>
+          </svg>
+        </div>
+
+        <div class="sim-box">
+          <div class="sim-header">
+            <label for="rain-sim"><strong>What-If Rain Simulator:</strong> <span id="sim-rain-val">0.0 in</span> storm</label>
+            <button id="sim-reset" class="btn-link" type="button">Use 24h Forecast</button>
+          </div>
+          <input id="rain-sim" type="range" min="0" max="5" step="0.25" value="0" />
+          <p class="small muted" id="sim-outcome">Move slider to see estimated crest height on the canal bank.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>24-Hour Runoff &amp; Flood Potential</h3>
+          <span class="tag" id="qpf-source-tag">NWS Forecast</span>
+        </div>
+        <div class="risk-meter-row">
+          <div class="score-ring" id="flood-score-ring">
+            <span id="flood-score-num">--</span>
+            <small>/ 100</small>
+          </div>
+          <div>
+            <div class="risk-title" id="flood-tier-label">Calculating...</div>
+            <p class="small muted" id="flood-summary">Combining soil moisture, current stage, and incoming QPF.</p>
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini-stat">
+            <span>24h Forecast Rain</span>
+            <strong id="qpf-24h">-- in</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Predicted Crest</span>
+            <strong id="pred-peak">-- ft</strong>
+          </div>
+          <div class="mini-stat">
+            <span>7-Day Soil Index</span>
+            <strong id="soil-api">-- in</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Watershed State</span>
+            <strong id="soil-state">--</strong>
+          </div>
+        </div>
+
+        <!-- LOCAL ASHLEY DRIVE FLOW SPEED & DISCHARGE CARD -->
+        <div class="downstream-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <h4>Ashley Drive Current Speed &amp; Flow</h4>
+            <span id="hydraulics-badge" class="tag">Manning Rating</span>
+          </div>
+          <p class="small" id="hydraulics-text">Calculating local canal velocity at Ashley Drive...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7-DAY HYDROGRAPH WITH NORMAL RANGE -->
+    <section class="card">
+      <div class="card-head">
+        <h3>7-Day Water Level &amp; Rainfall Timeline</h3>
+        <span class="muted small">Shaded band = typical range for this week of the year</span>
+      </div>
+      <div id="hydrograph-chart" class="chart-box"></div>
+    </section>
+
+    <!-- ALL-TIME RECORDS & STORM DETECTIVE -->
+    <section class="card">
+      <div class="card-head">
+        <h3>All-Time Extremes &amp; Storm Comparison</h3>
+        <span class="muted small" id="record-span">Full local SQLite archive</span>
+      </div>
+      <div class="badge-grid" id="alltime-badges"></div>
+
+      <div class="compare-controls">
+        <div>
+          <label for="storm-a">Compare Storm A (Hour 0 = onset)</label>
+          <select id="storm-a"></select>
+        </div>
+        <div>
+          <label for="storm-b">Compare Storm B</label>
+          <select id="storm-b"></select>
+        </div>
+      </div>
+      <div id="storm-compare-chart" class="chart-box-sm"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Data sourced from USGS National Water Information System (Site 0217208135 at Ashley Drive &amp; Rain 330239080123800) and NOAA/NWS. Never cross flooded trail sections.</p>
+    </div>
+  </footer>
+</body>
+</html>
